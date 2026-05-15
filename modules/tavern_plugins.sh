@@ -37,16 +37,18 @@ while true; do
     echo -e "${GREEN} 1. 安装/更新 酒馆助手 (JS-Slash-Runner)${NC}"
     echo -e "${BLUE} 2. 安装/更新 记忆表格 (st-memory-enhancement)${NC}"
     echo -e "${YELLOW} 3. 安装/更新 自定模型 (SillyTavern-CustomModels)${NC}"
-    echo -e "${RED} 4. 卸载插件${NC}"
+    echo -e "${CYAN} 4. 安装/更新 Amily2号助手 (ST-Amily2-Chat-Optimisation)${NC}"
+    echo -e "${RED} 5. 卸载插件${NC}"
     echo -e "${CYAN} 0. 返回主菜单${NC}"
     echo -e "${CYAN}====================${NC}"
-    read -p "请选择操作 (0-4) : " choice
+    read -p "请选择操作 (0-5) : " choice
     
     case $choice in
         1) install_plugin "JS-Slash-Runner" "https://github.com/N0VI028/JS-Slash-Runner" ;;
         2) install_plugin "st-memory-enhancement" "https://github.com/muyoou/st-memory-enhancement" ;;
         3) install_plugin "SillyTavern-CustomModels" "https://github.com/LenAnderson/SillyTavern-CustomModels" ;;
-        4)
+        4) install_plugin "ST-Amily2-Chat-Optimisation" "https://github.com/Wx-2025/ST-Amily2-Chat-Optimisation.git" ;;
+        5)
             echo -e "\n${CYAN}已安装的插件目录列表：${NC}"
             if [ -d "$PLUGIN_DIR" ]; then
                 ls -1 "$PLUGIN_DIR"
