@@ -52,6 +52,30 @@ cd SillyTavern-Installation
 bash install.sh
 ```
 
+如果你希望重复执行时自动处理已有目录，推荐使用仓库中的引导脚本。它会复用已有 Git 仓库；遇到有未提交修改的仓库会跳过更新；遇到同名的普通非空目录会先重命名为带时间戳的备份，不会直接删除：
+
+```bash
+pkg update -y && pkg install git -y
+git clone https://github.com/lc913/SillyTavern-Installation.git my_st_termux
+cd my_st_termux
+bash bootstrap.sh
+```
+
+如果 `my_st_termux` 已经存在，不要再次执行 `git clone`，直接运行：
+
+```bash
+cd my_st_termux
+bash bootstrap.sh
+```
+
+也可以通过环境变量指定仓库地址或安装目录：
+
+```bash
+ST_INSTALL_REPO_URL=https://github.com/lc913/SillyTavern-Installation.git \\
+ST_INSTALL_DIR="$HOME/my_st_termux" \\
+bash bootstrap.sh
+```
+
 首次运行时，脚本可能会：
 
 1. 请求 Android 共享存储权限。
