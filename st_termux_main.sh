@@ -25,7 +25,7 @@ while true; do
     echo -e "${CYAN}==================================${NC}"
     echo -e "${CYAN}    SillyTavern 管理面板 (模块化) ${NC}"
     echo -e "${CYAN}==================================${NC}"
-    echo -e "${MAGENTA} 🌟 交流反馈 QQ群: 497793027 🌟${NC}"
+    echo -e "${MAGENTA} 🌟 交流反馈 QQ群: 1080351941 🌟${NC}"
     echo -e "${CYAN}==================================${NC}"
     echo -e "${GREEN} 1. 一键安装环境与酒馆本体${NC}"
     echo -e "${BLUE} 2. 启动 SillyTavern${NC}"
