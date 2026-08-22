@@ -44,37 +44,63 @@
 
 ## 安装
 
-在 Termux 中执行：
+推荐在 Termux 中使用网络容错引导脚本安装。引导脚本体积很小，会自动重试管理器仓库下载，并处理已有或残缺目录：
 
 ```bash
-git clone https://github.com/lc913/SillyTavern-Installation.git
-cd SillyTavern-Installation
-bash install.sh
+pkg update -y && pkg install git curl -y
+curl -fsSL --retry 5 --retry-all-errors \
+  https://raw.githubusercontent.com/lc913/SillyTavern-Installation/main/bootstrap.sh \
+  -o "$PREFIX/tmp/st-bootstrap.sh"
+ST_INSTALL_DIR="$HOME/SillyTavern-Installation" bash "$PREFIX/tmp/st-bootstrap.sh"
 ```
 
-如果你希望重复执行时自动处理已有目录，推荐使用仓库中的引导脚本。它会复用已有 Git 仓库；遇到有未提交修改的仓库会跳过更新；遇到同名的普通非空目录会先重命名为带时间戳的备份，不会直接删除：
+该引导脚本会：
+
+- 强制单次 Git 操作使用 HTTP/1.1，连接持续低速时主动超时，并在网络中断后最多重试 3 次。
+- 先克隆到临时目录，完整下载成功后才移动到正式目录。
+- 复用并更新已有的目标 Git 仓库。
+- 遇到未提交修改时跳过自动更新，避免覆盖本地改动。
+- 遇到同名普通目录或其他仓库时，先重命名为带时间戳的备份。
+
+如果管理器已经成功克隆，可以直接运行：
 
 ```bash
-pkg update -y && pkg install git -y
-git clone https://github.com/lc913/SillyTavern-Installation.git my_st_termux
-cd my_st_termux
+cd ~/SillyTavern-Installation
 bash bootstrap.sh
 ```
 
-如果 `my_st_termux` 已经存在，不要再次执行 `git clone`，直接运行：
+也可以通过环境变量指定仓库地址、安装目录或重试次数：
 
 ```bash
-cd my_st_termux
+ST_INSTALL_REPO_URL=https://github.com/lc913/SillyTavern-Installation.git \
+ST_INSTALL_DIR="$HOME/SillyTavern-Installation" \
+ST_INSTALL_RETRIES=5 \
 bash bootstrap.sh
 ```
 
-也可以通过环境变量指定仓库地址或安装目录：
+安装 SillyTavern 本体时也使用相同的保护机制：最多重试 3 次、在临时目录克隆，并在成功后才写入 `~/SillyTavern`。异常或不完整的旧目录会被改名为 `~/SillyTavern.failed.时间戳`，不会直接删除。可通过 `ST_CLONE_RETRIES` 调整重试次数。
+
+### 使用本机代理
+
+脚本不会内置或自动选择第三方公共代理。如果手机上的代理应用提供本地 HTTP 端口，例如 `127.0.0.1:7890`，可以这样安装：
 
 ```bash
-ST_INSTALL_REPO_URL=https://github.com/lc913/SillyTavern-Installation.git \\
-ST_INSTALL_DIR="$HOME/my_st_termux" \\
-bash bootstrap.sh
+PROXY_URL="http://127.0.0.1:7890"
+curl -fsSL --retry 5 --retry-all-errors --proxy "$PROXY_URL" \
+  https://raw.githubusercontent.com/lc913/SillyTavern-Installation/main/bootstrap.sh \
+  -o "$PREFIX/tmp/st-bootstrap.sh"
+ST_GIT_PROXY="$PROXY_URL" \
+ST_INSTALL_DIR="$HOME/SillyTavern-Installation" \
+bash "$PREFIX/tmp/st-bootstrap.sh"
 ```
+
+如果代理应用提供的是 SOCKS5 端口，则改用：
+
+```bash
+ST_GIT_PROXY="socks5h://127.0.0.1:7891"
+```
+
+端口必须以代理应用显示的实际端口为准。`ST_GIT_PROXY` 只对本次脚本运行生效，不会写入全局 Git 配置。
 
 首次运行时，脚本可能会：
 
